@@ -218,6 +218,8 @@ export class MotorCena {
   private readonly v = { foco: new THREE.Vector3(), olhar: new THREE.Vector3(), dir: new THREE.Vector3(), normal: new THREE.Vector3() };
   private assentada = false;
   private avisou = false;
+  /** Último relevo escrito nas miçangas. */
+  private relevoAntes = -1;
   /** Relógio da deriva (s): anda só enquanto a pessoa mexe na página. */
   private relogio = 0;
   /** Velocidade do relógio da deriva: 1 solta, 0 assentada. */
@@ -446,6 +448,13 @@ export class MotorCena {
     const intro = ponte.introInicio < 0 ? 0 : (agoraMs - ponte.introInicio) / 1000;
     const introAndando = ponte.introInicio >= 0 && intro < FIM_ABERTURA;
     const relevo = ponte.introInicio < 0 ? 0 : suave(clamp01((intro - 0.4) / 1.2));
+    // O relevo pode mudar sem a abertura andando (a página pula a abertura):
+    // aí as miçangas precisam ser reescritas.
+    const mudouRelevo = relevo !== this.relevoAntes;
+    if (mudouRelevo) {
+      this.relevoAntes = relevo;
+      this.assentada = false;
+    }
     const repouso = (ponte.introInicio < 0 ? 0 : suave(clamp01((intro - 0.9) / 2.4))) * (1 - suave(solta));
 
     // A peça: posição e tamanho da foto, giro pela rolagem e pelo arraste.
@@ -511,7 +520,7 @@ export class MotorCena {
     // deriva sozinha não conta, porque as miçangas soltas não projetam
     // sombra no fundo.
     gl.shadowMap.autoUpdate = false;
-    if (dispos || girou || mudou || introAndando) gl.shadowMap.needsUpdate = true;
+    if (dispos || girou || mudou || mudouRelevo || introAndando) gl.shadowMap.needsUpdate = true;
 
     if (animando || introAndando) return "animando";
     if (mexe && this.ritmo > 0) return "deriva";

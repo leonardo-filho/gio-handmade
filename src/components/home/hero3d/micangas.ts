@@ -24,15 +24,21 @@ export type Micangas = {
 // A mesma promessa para sempre, inclusive se falhar: o use() do React precisa
 // receber a mesma promessa a cada tentativa de render. Se ela falhar, o erro
 // chega à guarda do hero, que fica com a versão estática.
-let promessa: Promise<Micangas> | null = null;
+// Uma promessa por arquivo (o hero antigo usa a peça de lado; o topo da
+// versão 1, a de frente, public/3d/top-maya-frente.bin).
+const promessas = new Map<string, Promise<Micangas>>();
 
-export function carregarMicangas(): Promise<Micangas> {
-  promessa ??= fetch("/3d/top-maya.bin")
-    .then((r) => {
-      if (!r.ok) throw new Error(`miçangas: ${r.status}`);
-      return r.arrayBuffer();
-    })
-    .then(ler);
+export function carregarMicangas(arquivo = "/3d/top-maya.bin"): Promise<Micangas> {
+  let promessa = promessas.get(arquivo);
+  if (!promessa) {
+    promessa = fetch(arquivo)
+      .then((r) => {
+        if (!r.ok) throw new Error(`miçangas: ${r.status}`);
+        return r.arrayBuffer();
+      })
+      .then(ler);
+    promessas.set(arquivo, promessa);
+  }
   return promessa;
 }
 

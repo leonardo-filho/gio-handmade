@@ -21,10 +21,16 @@ import { carregarMicangas, type Micangas } from "./micangas";
 import { DISTANCIA, FOV, MotorCena } from "./motor3d";
 import { ligarPedido, type Ponte } from "./ponte";
 
-type Props = { ponte: Ponte; compacto: boolean; aoFicarPronta: () => void };
+type Props = {
+  ponte: Ponte;
+  compacto: boolean;
+  aoFicarPronta: () => void;
+  /** Arquivo das miçangas (padrão: a peça de lado, do hero antigo). */
+  arquivo?: string;
+};
 
-export default function Cena({ ponte, compacto, aoFicarPronta }: Props) {
-  const dados = use(carregarMicangas());
+export default function Cena({ ponte, compacto, aoFicarPronta, arquivo }: Props) {
+  const dados = use(carregarMicangas(arquivo));
   return (
     <Canvas
       shadows="variance"

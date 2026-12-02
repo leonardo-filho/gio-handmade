@@ -1,0 +1,34 @@
+/* A peça sobe e desce devagar, como se flutuasse. Sem movimento para quem pediu menos movimento. */
+@keyframes flutuar {
+  0%,
+  100% {
+    transform: translate3d(0, -1.4%, 0);
+  }
+  50% {
+    transform: translate3d(0, 1.4%, 0);
+  }
+}
+
+.flutua {
+  animation: flutuar 6.5s ease-in-out infinite;
+  will-change: transform;
+}
+
+/* A cena entra devagar quando o primeiro quadro chega. */
+.cena {
+  opacity: 0;
+  transition: opacity 900ms ease-out;
+}
+
+.cena[data-pronta="true"] {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flutua {
+    animation: none;
+  }
+  .cena {
+    transition: none;
+  }
+}
